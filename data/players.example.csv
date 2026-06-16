@@ -1,0 +1,21 @@
+player,country,position,club,expected_minutes,expected_goals,is_penalty_taker
+Kylian Mbappé,France,FW,Real Madrid,630,5.2,True
+Harry Kane,England,FW,Bayern Munich,600,4.8,True
+Erling Haaland,Norway,FW,Manchester City,540,4.5,True
+Lamine Yamal,Spain,FW,Barcelona,480,2.1,False
+Virgil van Dijk,Netherlands,CB,Liverpool,570,0.3,False
+Declan Rice,England,DM,Arsenal,600,0.4,False
+Rodri,Spain,DM,Manchester City,540,0.5,False
+Alisson Becker,Brazil,GK,Liverpool,360,0.0,False
+Achraf Hakimi,Morocco,RB,PSG,570,0.6,False
+Serge Gnabry,Germany,FW,Bayern Munich,300,1.2,False
+Hwang Hee-chan,South Korea,FW,Wolves,270,0.8,False
+Alphonso Davies,Canada,LB,Bayern Munich,450,0.2,False
+Hassan Al-Haydos,Saudi Arabia,MF,Al-Shabab,360,0.5,True
+Granit Xhaka,Switzerland,MF,Leverkusen,540,0.3,False
+Ronwen Williams,South Africa,GK,Mamelodi Sundowns,360,0.0,False
+Akram Afif,Qatar,FW,Al-Sadd,450,1.5,True
+Edson Álvarez,Mexico,DM,West Ham,480,0.2,False
+Cho Gue-sung,South Korea,FW,Midtjylland,180,0.4,False
+Steven Bergwijn,Netherlands,FW,Al-Ittihad,240,0.9,False
+Jonathan David,Canada,FW,Lille,420,1.8,False

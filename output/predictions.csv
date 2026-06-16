@@ -1,0 +1,73 @@
+﻿match_id;home_team;away_team;model_home_goals;model_away_goals;twisted_home_goals;twisted_away_goals;model_winner;twisted_winner;confidence;group;match_date
+64373;Mexico;South Africa;2;0;0;2;Mexico;South Africa;0,1596;A;2026-06-11T19:00:00
+64369;Korea Republic;Czech Republic;1;0;0;1;Korea Republic;Czech Republic;0,1219;A;2026-06-12T02:00:00
+64411;Canada;Bosnia and Herzegovina;1;0;0;1;Canada;Bosnia and Herzegovina;0,1159;B;2026-06-12T19:00:00
+64398;United States;Paraguay;1;0;0;1;United States;Paraguay;0,1373;D;2026-06-13T01:00:00
+64419;Qatar;Switzerland;0;1;1;0;Switzerland;Qatar;0,1296;B;2026-06-13T19:00:00
+64349;Brazil;Morocco;1;0;0;1;Brazil;Morocco;0,1408;C;2026-06-13T22:00:00
+64427;Haiti;Scotland;0;1;1;0;Scotland;Haiti;0,138;C;2026-06-14T01:00:00
+64361;Australia;Türkiye;1;0;0;1;Australia;Türkiye;0,1062;D;2026-06-14T04:00:00
+64352;Germany;Curaçao;2;0;0;2;Germany;Curaçao;0,2043;E;2026-06-14T17:00:00
+64326;Netherlands;Japan;1;0;0;1;Netherlands;Japan;0,1328;F;2026-06-14T20:00:00
+64358;Côte d'Ivoire;Ecuador;0;1;1;0;Ecuador;Côte d'Ivoire;0,1122;E;2026-06-14T23:00:00
+64413;Sweden;Tunisia;1;0;0;1;Sweden;Tunisia;0,113;F;2026-06-15T02:00:00
+64367;Spain;Cabo Verde;2;0;0;2;Spain;Cabo Verde;0,2108;H;2026-06-15T16:00:00
+64372;Belgium;Egypt;2;0;0;2;Belgium;Egypt;0,152;G;2026-06-15T19:00:00
+64371;Saudi Arabia;Uruguay;0;1;1;0;Uruguay;Saudi Arabia;0,1293;H;2026-06-15T22:00:00
+64408;Iran;New Zealand;2;0;0;2;Iran;New Zealand;0,1614;G;2026-06-16T01:00:00
+64415;France;Senegal;2;0;0;2;France;Senegal;0,2021;I;2026-06-16T19:00:00
+64382;Iraq;Norway;1;0;0;1;Iraq;Norway;0,1084;I;2026-06-16T22:00:00
+64422;Argentina;Algeria;2;0;0;2;Argentina;Algeria;0,2096;J;2026-06-17T01:00:00
+64421;Austria;Jordan;1;0;0;1;Austria;Jordan;0,1423;J;2026-06-17T04:00:00
+64397;Portugal;DR Congo;2;0;0;2;Portugal;DR Congo;0,2022;K;2026-06-17T17:00:00
+64389;England;Croatia;2;0;0;2;England;Croatia;0,1599;L;2026-06-17T20:00:00
+64388;Ghana;Panama;1;0;0;1;Ghana;Panama;0,1121;L;2026-06-17T23:00:00
+64417;Uzbekistan;Colombia;0;1;1;0;Colombia;Uzbekistan;0,1408;K;2026-06-18T02:00:00
+64359;Czech Republic;South Africa;1;0;0;1;Czech Republic;South Africa;0,1271;A;2026-06-18T16:00:00
+64387;Switzerland;Bosnia and Herzegovina;1;0;0;1;Switzerland;Bosnia and Herzegovina;0,1319;B;2026-06-18T19:00:00
+64342;Canada;Qatar;1;0;0;1;Canada;Qatar;0,1362;B;2026-06-18T22:00:00
+64351;Mexico;Korea Republic;1;0;0;1;Mexico;Korea Republic;0,1205;A;2026-06-19T01:00:00
+64346;United States;Australia;1;0;0;1;United States;Australia;0,1297;D;2026-06-19T19:00:00
+64362;Scotland;Morocco;0;1;1;0;Morocco;Scotland;0,1138;C;2026-06-19T22:00:00
+64340;Brazil;Haiti;2;0;0;2;Brazil;Haiti;0,2094;C;2026-06-20T00:30:00
+64337;Türkiye;Paraguay;1;0;0;1;Türkiye;Paraguay;0,1169;D;2026-06-20T03:00:00
+64348;Netherlands;Sweden;2;0;0;2;Netherlands;Sweden;0,1673;F;2026-06-20T17:00:00
+64350;Germany;Côte d'Ivoire;2;0;0;2;Germany;Côte d'Ivoire;0,1691;E;2026-06-20T20:00:00
+64401;Ecuador;Curaçao;2;0;0;2;Ecuador;Curaçao;0,1985;E;2026-06-21T00:00:00
+64366;Tunisia;Japan;0;1;1;0;Japan;Tunisia;0,1154;F;2026-06-21T04:00:00
+64345;Spain;Saudi Arabia;2;0;0;2;Spain;Saudi Arabia;0,2095;H;2026-06-21T16:00:00
+64386;Belgium;Iran;1;0;0;1;Belgium;Iran;0,1302;G;2026-06-21T19:00:00
+64424;Uruguay;Cabo Verde;2;0;0;2;Uruguay;Cabo Verde;0,1712;H;2026-06-21T22:00:00
+64375;New Zealand;Egypt;0;1;1;0;Egypt;New Zealand;0,1123;G;2026-06-22T01:00:00
+64381;Argentina;Austria;2;0;0;2;Argentina;Austria;0,205;J;2026-06-22T17:00:00
+64416;France;Iraq;2;0;0;2;France;Iraq;0,2091;I;2026-06-22T21:00:00
+64329;Norway;Senegal;0;1;1;0;Senegal;Norway;0,1196;I;2026-06-23T00:00:00
+64341;Jordan;Algeria;1;0;0;1;Jordan;Algeria;0,0974;J;2026-06-23T03:00:00
+64426;Portugal;Uzbekistan;2;0;0;2;Portugal;Uzbekistan;0,2038;K;2026-06-23T17:00:00
+64384;England;Ghana;2;0;0;2;England;Ghana;0,2043;L;2026-06-23T20:00:00
+64394;Panama;Croatia;0;1;1;0;Croatia;Panama;0,1313;L;2026-06-23T23:00:00
+64327;Colombia;DR Congo;2;0;0;2;Colombia;DR Congo;0,1634;K;2026-06-24T02:00:00
+64353;Switzerland;Canada;1;0;0;1;Switzerland;Canada;0,1237;B;2026-06-24T19:00:00
+64355;Bosnia and Herzegovina;Qatar;1;0;0;1;Bosnia and Herzegovina;Qatar;0,128;B;2026-06-24T19:00:00
+64344;Morocco;Haiti;2;0;0;2;Morocco;Haiti;0,2027;C;2026-06-24T22:00:00
+64377;Scotland;Brazil;0;1;1;0;Brazil;Scotland;0,1469;C;2026-06-24T22:00:00
+64368;South Africa;Korea Republic;0;1;1;0;Korea Republic;South Africa;0,1188;A;2026-06-25T01:00:00
+64399;Czech Republic;Mexico;0;1;1;0;Mexico;Czech Republic;0,1122;A;2026-06-25T01:00:00
+64379;Curaçao;Côte d'Ivoire;0;1;1;0;Côte d'Ivoire;Curaçao;0,1228;E;2026-06-25T20:00:00
+64380;Ecuador;Germany;0;1;1;0;Germany;Ecuador;0,1091;E;2026-06-25T20:00:00
+64330;Tunisia;Netherlands;0;1;1;0;Netherlands;Tunisia;0,1405;F;2026-06-25T23:00:00
+64393;Japan;Sweden;1;0;0;1;Japan;Sweden;0,1327;F;2026-06-25T23:00:00
+64409;Paraguay;Australia;1;0;0;1;Paraguay;Australia;0,1003;D;2026-06-26T02:00:00
+64410;Türkiye;United States;0;1;1;0;United States;Türkiye;0,1056;D;2026-06-26T02:00:00
+64374;Norway;France;0;2;2;0;France;Norway;0,2048;I;2026-06-26T19:00:00
+64418;Senegal;Iraq;1;0;0;1;Senegal;Iraq;0,1416;I;2026-06-26T19:00:00
+64365;Uruguay;Spain;0;2;2;0;Spain;Uruguay;0,1637;H;2026-06-27T00:00:00
+64403;Cabo Verde;Saudi Arabia;1;0;0;1;Cabo Verde;Saudi Arabia;0,1001;H;2026-06-27T00:00:00
+64364;Egypt;Iran;0;1;1;0;Iran;Egypt;0,1055;G;2026-06-27T03:00:00
+64378;New Zealand;Belgium;0;2;2;0;Belgium;New Zealand;0,1613;G;2026-06-27T03:00:00
+64336;Croatia;Ghana;2;0;0;2;Croatia;Ghana;0,1501;L;2026-06-27T21:00:00
+64360;Panama;England;0;2;2;0;England;Panama;0,2;L;2026-06-27T21:00:00
+64339;DR Congo;Uzbekistan;1;0;0;1;DR Congo;Uzbekistan;0,1151;K;2026-06-27T23:30:00
+64376;Colombia;Portugal;0;1;1;0;Portugal;Colombia;0,1161;K;2026-06-27T23:30:00
+64363;Jordan;Argentina;0;2;2;0;Argentina;Jordan;0,2074;J;2026-06-28T02:00:00
+64400;Algeria;Austria;0;1;1;0;Austria;Algeria;0,1093;J;2026-06-28T02:00:00

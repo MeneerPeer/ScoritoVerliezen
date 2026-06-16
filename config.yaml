@@ -1,0 +1,111 @@
+# Verliezen is belangrijker dan winnen — configuratie
+
+poisson:
+  base_total_goals: 2.6
+  base_lambda: 1.3
+  strength_factor: 0.004
+  max_goals: 6
+  min_lambda: 0.3
+  max_lambda: 3.5
+
+scorito:
+  config_file: "data/scorito_Config.json"
+  game_type: "footballTournamentPrediction"
+  # WK 2026 Scorito IDs (uit Network-tab)
+  football_event_id: 750
+  football_market_phase_id: 458
+  ftm_game_id: 301
+  teams_endpoint: "{footballApi}/footballGeneric/v2.0/teams/event/{football_event_id}"
+  matches_endpoint: "{footballApi}/footballGeneric/v2.0/matches/marketphase/{football_market_phase_id}"
+  all_matches_endpoint: "{footballApi}/footballGeneric/v2.0/matches/event/{football_event_id}"
+  group_rankings_endpoint: "{footballApi}/footballGeneric/v2.0/eventrankings/{football_event_id}"
+  players_endpoint: "{footballTournamentApiQuery}/player/v1.0/{ftm_game_id}"
+  endpoint_candidates: []
+  json_match_paths:
+    - "Content"
+  cache_file: "data/cache/scorito_matches.json"
+  cache_ttl_hours: 24
+  request_timeout_seconds: 30
+  max_retries: 3
+  retry_backoff_seconds: 2
+  match_date_source_timezone: "UTC"
+
+team_normalization:
+  aliases:
+    "Nederland": "Netherlands"
+    "Holland": "Netherlands"
+    "Duitsland": "Germany"
+    "Argentinië": "Argentina"
+    "Frankrijk": "France"
+    "Ivoorkust": "Côte d'Ivoire"
+    "Uruguay": "Uruguay"
+    "Spanje": "Spain"
+    "Engeland": "England"
+    "Algerije": "Algeria"
+    "België": "Belgium"
+    "Australië": "Australia"
+    "Verenigde Staten": "United States"
+    "Kroatië": "Croatia"
+    "Zwitserland": "Switzerland"
+    "Brazilië": "Brazil"
+    "Zuid-Korea": "Korea Republic"
+    "Bosnië-Herzegovina": "Bosnia and Herzegovina"
+    "Haïti": "Haiti"
+    "Saudi-Arabië": "Saudi Arabia"
+    "Tunesië": "Tunisia"
+    "Zweden": "Sweden"
+    "Kaapverdische Eilanden": "Cabo Verde"
+    "Congo DR": "DR Congo"
+    "Tsjechië": "Czech Republic"
+    "Oostenrijk": "Austria"
+    "Turkije": "Türkiye"
+    "Jordanië": "Jordan"
+    "Oezbekistan": "Uzbekistan"
+    "Nieuw-Zeeland": "New Zealand"
+    "Zuid-Afrika": "South Africa"
+    "Egypte": "Egypt"
+    "Noorwegen": "Norway"
+    "Marokko": "Morocco"
+    "Irak": "Iraq"
+    "USA": "United States"
+    "Korea Republic": "Korea Republic"
+    "Ivory Coast": "Côte d'Ivoire"
+    "Czechia": "Czech Republic"
+    "Schotland": "Scotland"
+    "Ghana": "Ghana"
+    "Curaçao": "Curaçao"
+
+tournament:
+  groups: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+  teams_per_group: 4
+  advance_per_group: 2
+  knockout_stages:
+    - "Round of 32"
+    - "Round of 16"
+    - "Quarter-final"
+    - "Semi-final"
+    - "Final"
+
+top_scorers:
+  count: 6
+  weight_low_expected_goals: 3.0
+  weight_low_minutes: 1.5
+  weight_no_penalty: 1.0
+  weight_underdog_country: 2.0
+  weight_defensive_position: 0.5
+  unlikely_positions:
+    - "GK"
+    - "DF"
+    - "DM"
+    - "CB"
+    - "LB"
+    - "RB"
+
+output:
+  predictions_file: "predictions.csv"
+  scorito_predictions_file: "predictions_scorito.csv"
+  champion_file: "champion_prediction.csv"
+  top_scorers_file: "top_scorer_predictions.csv"
+  csv_separator: ";"
+  csv_encoding: "utf-8-sig"
+  csv_decimal: ","

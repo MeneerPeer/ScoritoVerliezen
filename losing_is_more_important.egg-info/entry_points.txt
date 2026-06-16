@@ -1,0 +1,2 @@
+[console_scripts]
+losing-is-more-important = losing_is_more_important.cli:app

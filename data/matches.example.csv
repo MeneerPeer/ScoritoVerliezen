@@ -1,0 +1,13 @@
+match_id,home_team,away_team,group,stage
+A1,Mexico,South Africa,A,Group
+A2,South Korea,Qatar,A,Group
+A3,Mexico,South Korea,A,Group
+A4,South Africa,Qatar,A,Group
+A5,Mexico,Qatar,A,Group
+A6,South Africa,South Korea,A,Group
+B1,Canada,Switzerland,B,Group
+B2,Netherlands,Germany,B,Group
+B3,Canada,Netherlands,B,Group
+B4,Switzerland,Germany,B,Group
+B5,Canada,Germany,B,Group
+B6,Switzerland,Netherlands,B,Group
