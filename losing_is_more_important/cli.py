@@ -18,7 +18,14 @@ from losing_is_more_important.data_loader import (
     scorito_players_to_dataframe,
 )
 from losing_is_more_important.evaluator import evaluate_predictions, format_evaluation_report
-from losing_is_more_important.exporter import export_champion, export_predictions, export_top_scorers, read_excel_csv
+from losing_is_more_important.exporter import (
+    export_champion,
+    export_predictions,
+    export_round_of_32_predictions,
+    export_round_of_32_top_scorers,
+    export_top_scorers,
+    read_excel_csv,
+)
 from losing_is_more_important.predictor import predict_all_matches
 from losing_is_more_important.scorito_client import ScoritoClient
 from losing_is_more_important.scorito_api_config import (
@@ -29,7 +36,7 @@ from losing_is_more_important.scorito_api_config import (
     load_scorito_api_config,
     save_local_config,
 )
-from losing_is_more_important.top_scorer_selector import select_top_scorers
+from losing_is_more_important.top_scorer_selector import select_round_of_32_top_scorers, select_top_scorers
 
 app = typer.Typer(
     name="losing-is-more-important",
@@ -71,6 +78,64 @@ def _run_pipeline(
         typer.echo(f"✓ Topscorers: {ts_path}")
     else:
         typer.echo("⚠ Geen spelersdata — topscorers overgeslagen")
+
+
+def _run_round_of_32_pipeline(
+    rankings_path: Path,
+    output_dir: Path,
+    competition_url: str,
+) -> None:
+    """Execute Round of 32 prediction pipeline."""
+    cfg = load_config()
+    market_phase_id = cfg.scorito.football_round_of_32_market_phase_id
+    if not market_phase_id:
+        typer.echo("✗ football_round_of_32_market_phase_id niet geconfigureerd in config.yaml")
+        raise typer.Exit(code=1)
+
+    with ScoritoClient() as client:
+        team_lookup = client.fetch_teams()
+        records = client.fetch_market_phase_matches(
+            market_phase_id,
+            stage_label=cfg.round_of_32.stage_label,
+        )
+        qualified_ids = {
+            int(record.raw["HomeTeamId"])
+            for record in records
+            if record.raw and record.raw.get("HomeTeamId")
+        } | {
+            int(record.raw["AwayTeamId"])
+            for record in records
+            if record.raw and record.raw.get("AwayTeamId")
+        }
+        qualified_countries = {
+            team_lookup[team_id]
+            for team_id in qualified_ids
+            if team_id in team_lookup
+        }
+        lineup_players = client.fetch_lineup_players(competition_url, qualified_ids)
+
+    matches = matches_from_scorito(records)
+    rankings = load_fifa_rankings(rankings_path)
+    predictions = predict_all_matches(matches, rankings)
+
+    typer.echo(f"✓ {len(predictions)} achtste finales voorspeld")
+
+    paths = export_round_of_32_predictions(predictions, output_dir)
+    typer.echo(f"✓ Voorspellingen: {paths['predictions']}")
+    typer.echo(f"✓ Scorito-formaat: {paths['scorito']}")
+
+    if lineup_players:
+        players_df = scorito_players_to_dataframe(lineup_players)
+        scorers = select_round_of_32_top_scorers(
+            players_df,
+            predictions,
+            rankings,
+            qualified_countries,
+        )
+        ts_path = export_round_of_32_top_scorers(scorers, output_dir)
+        typer.echo(f"✓ Topscorers ({cfg.round_of_32.top_scorers_count}): {ts_path}")
+    else:
+        typer.echo("⚠ Geen spelersdata uit latestplayerlineup — topscorers overgeslagen")
 
 
 @app.command("show-scorito-config")
@@ -154,6 +219,16 @@ def predict_from_scorito(
     _run_pipeline(matches, rankings, players, output, scorito_players)
 
 
+@app.command("predict-round-of-32")
+def predict_round_of_32(
+    competition_url: str = typer.Option("301", help="Scorito game ID of poule-URL"),
+    rankings: Path = typer.Option(..., help="FIFA rankings CSV"),
+    output: Path = typer.Option(Path("output"), help="Output directory"),
+) -> None:
+    """Voorspel achtste finales en selecteer 4 topscorers uit gekwalificeerde landen."""
+    _run_round_of_32_pipeline(rankings, output, competition_url)
+
+
 @app.command("predict")
 def predict(
     matches: Path = typer.Option(..., help="Wedstrijden CSV"),
@@ -181,21 +256,70 @@ def evaluate(
         help="Haal actuele uitslagen op (cache negeren)",
     ),
 ) -> None:
-    """Vergelijk modelvoorspellingen met gespeelde Scorito-wedstrijden."""
+    """Vergelijk poule-voorspellingen met gespeelde Scorito-wedstrijden."""
+    _run_evaluation(
+        predictions,
+        title="Evaluatie poulefase",
+        fetch_records=lambda client: client.fetch_matches(
+            competition_url,
+            force_refresh=force_refresh,
+        ),
+    )
+
+
+@app.command("evaluate-round-of-32")
+def evaluate_round_of_32(
+    predictions: Path = typer.Option(
+        Path("output/round_of_32_predictions.csv"),
+        help="Achtste finales voorspellingen CSV",
+    ),
+    force_refresh: bool = typer.Option(
+        False,
+        help="Haal actuele uitslagen op (cache negeren)",
+    ),
+) -> None:
+    """Vergelijk achtste finales-voorspellingen met gespeelde Scorito-wedstrijden."""
+    cfg = load_config()
+    market_phase_id = cfg.scorito.football_round_of_32_market_phase_id
+    if not market_phase_id:
+        typer.echo("✗ football_round_of_32_market_phase_id niet geconfigureerd in config.yaml")
+        raise typer.Exit(code=1)
+
+    def fetch_r32(client: ScoritoClient) -> list:
+        if force_refresh:
+            client._team_lookup = None
+        return client.fetch_market_phase_matches(
+            market_phase_id,
+            stage_label=cfg.round_of_32.stage_label,
+        )
+
+    _run_evaluation(
+        predictions,
+        title="Evaluatie achtste finales",
+        fetch_records=fetch_r32,
+    )
+
+
+def _run_evaluation(
+    predictions: Path,
+    title: str,
+    fetch_records,
+) -> None:
+    """Shared evaluation flow for poule and knock-out."""
     if not predictions.exists():
         typer.echo(f"✗ Bestand niet gevonden: {predictions}")
         raise typer.Exit(code=1)
 
     with ScoritoClient() as client:
-        records = client.fetch_matches(competition_url, force_refresh=force_refresh)
+        records = fetch_records(client)
 
     df = read_excel_csv(predictions)
     summary = evaluate_predictions(df, records)
-    typer.echo(format_evaluation_report(summary))
+    typer.echo(format_evaluation_report(summary, title=title))
 
     if summary.played == 0:
         typer.echo("")
-        typer.echo("Tip: draai fetch-scorito --force-refresh als de cache verouderd is.")
+        typer.echo("Tip: wedstrijden nog niet gespeeld, of cache verouderd.")
         raise typer.Exit(code=1)
 
 

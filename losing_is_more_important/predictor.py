@@ -151,6 +151,7 @@ def predictions_to_dataframe(predictions: list[MatchPrediction]) -> pd.DataFrame
             "twisted_winner": p.twisted_winner,
             "confidence": round(p.confidence, 4),
             "group": p.group or "",
+            "stage": p.stage or "",
             "match_date": p.match_date or "",
         }
         for p in predictions

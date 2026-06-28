@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Test / lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment
+.env
+
+# Generated output (reproducible via CLI)
+output/
+
+# Cache (refetched via fetch-scorito)
+data/cache/
+
+# OS / editor
+*.Zone.Identifier
+.DS_Store
+Thumbs.db
+*.swp

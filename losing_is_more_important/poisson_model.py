@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
-
-import numpy as np
-from scipy.stats import poisson
 
 from losing_is_more_important.config import AppConfig, load_config
 
@@ -30,39 +28,44 @@ class ScorePrediction:
     away_lambda: float
 
 
+def poisson_pmf(k: int, lam: float) -> float:
+    """Poisson probability mass function without scipy."""
+    return math.exp(-lam) * lam**k / math.factorial(k)
+
+
 def build_score_matrix(
     home_lambda: float,
     away_lambda: float,
     max_goals: int | None = None,
     config: AppConfig | None = None,
-) -> np.ndarray:
+) -> list[list[float]]:
     """
     Build Poisson score probability matrix.
 
-    Returns matrix[home_goals, away_goals] for goals 0..max_goals.
+    Returns matrix[home_goals][away_goals] for goals 0..max_goals.
     """
     cfg = config or load_config()
     limit = max_goals if max_goals is not None else cfg.poisson.max_goals
+    size = limit + 1
 
-    matrix = np.zeros((limit + 1, limit + 1))
-    for h in range(limit + 1):
-        for a in range(limit + 1):
-            matrix[h, a] = poisson.pmf(h, home_lambda) * poisson.pmf(a, away_lambda)
+    matrix = [[0.0] * size for _ in range(size)]
+    for h in range(size):
+        home_prob = poisson_pmf(h, home_lambda)
+        for a in range(size):
+            matrix[h][a] = home_prob * poisson_pmf(a, away_lambda)
 
-    # Normalize (truncated distribution)
-    total = matrix.sum()
+    total = sum(cell for row in matrix for cell in row)
     if total > 0:
-        matrix /= total
+        matrix = [[cell / total for cell in row] for row in matrix]
 
     return matrix
 
 
-def matrix_to_outcomes(matrix: np.ndarray) -> list[ScoreOutcome]:
+def matrix_to_outcomes(matrix: list[list[float]]) -> list[ScoreOutcome]:
     """Convert score matrix to sorted list of outcomes."""
     outcomes: list[ScoreOutcome] = []
-    for h in range(matrix.shape[0]):
-        for a in range(matrix.shape[1]):
-            prob = float(matrix[h, a])
+    for h, row in enumerate(matrix):
+        for a, prob in enumerate(row):
             if prob > 0:
                 outcomes.append(ScoreOutcome(h, a, prob))
     outcomes.sort(key=lambda o: o.probability, reverse=True)
@@ -84,7 +87,6 @@ def pick_best_non_draw(outcomes: list[ScoreOutcome]) -> ScoreOutcome:
         if not is_draw(outcome.home_goals, outcome.away_goals):
             return outcome
 
-    # Fallback: should not happen with valid matrix
     raise ValueError("Geen niet-gelijke uitslag gevonden in scorematrix.")
 
 

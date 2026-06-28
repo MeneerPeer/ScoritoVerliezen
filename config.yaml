@@ -14,9 +14,11 @@ scorito:
   # WK 2026 Scorito IDs (uit Network-tab)
   football_event_id: 750
   football_market_phase_id: 458
+  football_round_of_32_market_phase_id: 459
   ftm_game_id: 301
   teams_endpoint: "{footballApi}/footballGeneric/v2.0/teams/event/{football_event_id}"
   matches_endpoint: "{footballApi}/footballGeneric/v2.0/matches/marketphase/{football_market_phase_id}"
+  latest_player_lineup_endpoint: "{footballApi}/footballGeneric/v2.0/latestplayerlineup"
   all_matches_endpoint: "{footballApi}/footballGeneric/v2.0/matches/event/{football_event_id}"
   group_rankings_endpoint: "{footballApi}/footballGeneric/v2.0/eventrankings/{football_event_id}"
   players_endpoint: "{footballTournamentApiQuery}/player/v1.0/{ftm_game_id}"
@@ -86,6 +88,18 @@ tournament:
     - "Semi-final"
     - "Final"
 
+round_of_32:
+  top_scorers_count: 4
+  stage_label: "Achtste finale"
+  allowed_positions:
+    - "DF"
+    - "DM"
+    - "CB"
+    - "LB"
+    - "RB"
+  max_per_country: 1
+  min_expected_minutes: 180
+
 top_scorers:
   count: 6
   weight_low_expected_goals: 3.0
@@ -106,6 +120,9 @@ output:
   scorito_predictions_file: "predictions_scorito.csv"
   champion_file: "champion_prediction.csv"
   top_scorers_file: "top_scorer_predictions.csv"
+  round_of_32_predictions_file: "round_of_32_predictions.csv"
+  round_of_32_scorito_predictions_file: "round_of_32_predictions_scorito.csv"
+  round_of_32_top_scorers_file: "round_of_32_top_scorer_predictions.csv"
   csv_separator: ";"
   csv_encoding: "utf-8-sig"
   csv_decimal: ","

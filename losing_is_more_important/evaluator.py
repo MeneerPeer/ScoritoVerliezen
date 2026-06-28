@@ -20,6 +20,7 @@ class MatchEvaluation:
     home_team: str
     away_team: str
     group: str | None
+    stage: str | None
     model_home_goals: int
     model_away_goals: int
     twisted_home_goals: int
@@ -51,6 +52,9 @@ class EvaluationSummary:
     mae_home: float
     mae_away: float
     mae_total: float
+    predicted_model_goals: int
+    predicted_twisted_goals: int
+    actual_goals: int
     matches: list[MatchEvaluation]
 
 
@@ -88,21 +92,25 @@ def evaluate_predictions(
 ) -> EvaluationSummary:
     """Join predictions with Scorito results and compute accuracy metrics."""
     actuals = played_matches_from_records(records)
+    predictions = predictions.copy()
+    predictions["match_id"] = predictions["match_id"].astype(str)
     pred_by_id = predictions.set_index("match_id", drop=False)
 
     evaluations: list[MatchEvaluation] = []
     for match_id, (actual_home, actual_away) in actuals.items():
-        if match_id not in pred_by_id.index:
+        key = str(match_id)
+        if key not in pred_by_id.index:
             continue
 
-        row = pred_by_id.loc[match_id]
+        row = pred_by_id.loc[key]
         model_home = int(row["model_home_goals"])
         model_away = int(row["model_away_goals"])
         twisted_home = int(row["twisted_home_goals"])
         twisted_away = int(row["twisted_away_goals"])
         home_team = str(row["home_team"])
         away_team = str(row["away_team"])
-        group = str(row["group"]) if pd.notna(row.get("group")) else None
+        group = str(row["group"]) if pd.notna(row.get("group")) and str(row["group"]).strip() else None
+        stage = str(row["stage"]) if pd.notna(row.get("stage")) and str(row["stage"]).strip() else None
         actual_winner = match_winner(actual_home, actual_away, home_team, away_team)
 
         evaluations.append(
@@ -111,6 +119,7 @@ def evaluate_predictions(
                 home_team=home_team,
                 away_team=away_team,
                 group=group,
+                stage=stage,
                 model_home_goals=model_home,
                 model_away_goals=model_away,
                 twisted_home_goals=twisted_home,
@@ -148,6 +157,9 @@ def _summarize(matches: list[MatchEvaluation]) -> EvaluationSummary:
             mae_home=0.0,
             mae_away=0.0,
             mae_total=0.0,
+            predicted_model_goals=0,
+            predicted_twisted_goals=0,
+            actual_goals=0,
             matches=[],
         )
 
@@ -156,6 +168,11 @@ def _summarize(matches: list[MatchEvaluation]) -> EvaluationSummary:
     model_winner_decided = sum(
         1 for match in matches if match.actual_winner != "DRAW" and match.model_winner_correct
     )
+    predicted_model = sum(match.model_home_goals + match.model_away_goals for match in matches)
+    predicted_twisted = sum(
+        match.twisted_home_goals + match.twisted_away_goals for match in matches
+    )
+    actual_total = sum(match.actual_home_goals + match.actual_away_goals for match in matches)
 
     return EvaluationSummary(
         played=played,
@@ -169,6 +186,9 @@ def _summarize(matches: list[MatchEvaluation]) -> EvaluationSummary:
         mae_home=round(sum(match.home_goal_error for match in matches) / played, 2),
         mae_away=round(sum(match.away_goal_error for match in matches) / played, 2),
         mae_total=round(sum(match.total_goal_error for match in matches) / played, 2),
+        predicted_model_goals=predicted_model,
+        predicted_twisted_goals=predicted_twisted,
+        actual_goals=actual_total,
         matches=matches,
     )
 
@@ -179,13 +199,25 @@ def _pct(numerator: int, denominator: int) -> str:
     return f"{100 * numerator / denominator:.1f}%"
 
 
-def format_evaluation_report(summary: EvaluationSummary) -> str:
+def format_evaluation_report(summary: EvaluationSummary, *, title: str | None = None) -> str:
     """Render human-readable evaluation output."""
     if summary.played == 0:
         return "Geen gespeelde wedstrijden gevonden om te evalueren."
 
+    heading = title or "Evaluatie"
+    model_diff = summary.predicted_model_goals - summary.actual_goals
+    twisted_diff = summary.predicted_twisted_goals - summary.actual_goals
+
     lines = [
+        heading,
         f"Gespeeld: {summary.played} wedstrijden",
+        "",
+        "Doelpunten totaal (gespeelde wedstrijden):",
+        f"  Model voorspeld:     {summary.predicted_model_goals}",
+        f"  Twisted voorspeld:   {summary.predicted_twisted_goals}",
+        f"  Werkelijk gescoord:  {summary.actual_goals}",
+        f"  Verschil model:      {model_diff:+d}",
+        f"  Verschil twisted:    {twisted_diff:+d}",
         "",
         "Samenvatting (model / Poisson):",
         f"  Exacte uitslag:     {summary.exact_model}/{summary.played} ({_pct(summary.exact_model, summary.played)})",
@@ -209,9 +241,10 @@ def format_evaluation_report(summary: EvaluationSummary) -> str:
         actual_score = f"{match.actual_home_goals}-{match.actual_away_goals}"
         winner_mark = "✓" if match.model_winner_correct else "✗"
         exact_mark = " exact" if match.exact_model else ""
-        group = f" ({match.group})" if match.group else ""
+        label = match.group or match.stage
+        suffix = f" ({label})" if label else ""
         lines.append(
-            f"  {match.home_team} - {match.away_team}{group}: "
+            f"  {match.home_team} - {match.away_team}{suffix}: "
             f"model {model_score} vs {actual_score} ({match.actual_winner}) "
             f"[{winner_mark}{exact_mark}]",
         )

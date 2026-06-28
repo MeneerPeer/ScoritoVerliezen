@@ -46,7 +46,7 @@ def build_scorito_predictions_df(
         datum, tijd = format_match_datetime_nl(pred.match_date, source_tz)
         rows.append(
             {
-                "groep": pred.group or "",
+                "groep": pred.group or pred.stage or "",
                 "datum": datum,
                 "tijd": tijd,
                 "home_team": pred.home_team,
@@ -88,6 +88,46 @@ def export_predictions(
     paths["scorito"] = scorito_path
 
     return paths
+
+
+def export_round_of_32_predictions(
+    predictions: list[MatchPrediction],
+    output_dir: Path,
+    config: AppConfig | None = None,
+) -> dict[str, Path]:
+    """Export Round of 32 prediction outputs to separate CSV files."""
+    cfg = config or load_config()
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    paths: dict[str, Path] = {}
+
+    df = predictions_to_dataframe(predictions)
+    if "stage" not in df.columns:
+        df["stage"] = [p.stage or "" for p in predictions]
+    pred_path = output_dir / cfg.output.round_of_32_predictions_file
+    write_excel_csv(df, pred_path, cfg.output)
+    paths["predictions"] = pred_path
+
+    scorito_df = build_scorito_predictions_df(predictions, cfg)
+    scorito_path = output_dir / cfg.output.round_of_32_scorito_predictions_file
+    write_excel_csv(scorito_df, scorito_path, cfg.output)
+    paths["scorito"] = scorito_path
+
+    return paths
+
+
+def export_round_of_32_top_scorers(
+    scorers: pd.DataFrame,
+    output_dir: Path,
+    config: AppConfig | None = None,
+) -> Path:
+    """Export Round of 32 top scorer predictions."""
+    cfg = config or load_config()
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    path = output_dir / cfg.output.round_of_32_top_scorers_file
+    write_excel_csv(scorers, path, cfg.output)
+    return path
 
 
 def export_champion(

@@ -7,8 +7,6 @@ License: MIT
 Requires-Python: >=3.11
 Description-Content-Type: text/markdown
 Requires-Dist: pandas>=2.0
-Requires-Dist: numpy>=1.24
-Requires-Dist: scipy>=1.11
 Requires-Dist: pydantic>=2.0
 Requires-Dist: pydantic-settings>=2.0
 Requires-Dist: typer>=0.9
@@ -41,11 +39,20 @@ Voorbeeld:
 
 ## Installatie
 
+Dependencies worden lokaal geïnstalleerd in `.venv/` (niet in git — ~170 MB). De projectcode zelf is ~3 MB.
+
 ```bash
+# Aanbevolen: uv (sneller, kleinere venv)
+uv sync              # runtime
+uv sync --extra dev  # + pytest/ruff voor ontwikkeling
+
+# Of klassiek
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 ```
+
+`.venv/` en `output/` staan in `.gitignore`. Verwijder `.venv` om schijfruimte vrij te maken; herstel met `uv sync`.
 
 ## Snel starten
 
@@ -63,13 +70,41 @@ python -m losing_is_more_important validate --predictions output/predictions.csv
 
 ## Scorito-data ophalen
 
-Scorito heeft geen publieke API-documentatie. De tool gebruikt configureerbare GET-endpoints uit `config.yaml`:
+Endpoints zijn geconfigureerd in `config.yaml`:
 
-```yaml
-scorito:
-  base_url: "https://www.scorito.com"
-  matches_endpoint: "/api/competition/{competition_id}/matches"
+| Data | Endpoint | Wedstrijden |
+|------|----------|-------------|
+| Teams | [`.../teams/event/750`](https://football.scorito.com/footballGeneric/v2.0/teams/event/750) | 48 landen |
+| Poule-schema | [`.../matches/marketphase/458`](https://football.scorito.com/footballGeneric/v2.0/matches/marketphase/458) | 72 (groepsfase) |
+| Volledig schema | [`.../matches/event/750`](https://football.scorito.com/footballGeneric/v2.0/matches/event/750) | 104 (+ knock-out) |
+| Groepen A–L | [`.../eventrankings/750`](https://football.scorito.com/footballGeneric/v2.0/eventrankings/750) | officiële indeling |
+| Spelers | [`ftm-query.../player/v1.0/301`](https://ftm-query.scorito.com/player/v1.0/301) | ~1466 spelers |
+
+IDs in config:
+- `football_event_id: 750` — WK-event
+- `football_market_phase_id: 458` — poulefase (72 wedstrijden, groepen A–L)
+- `ftm_game_id: 301` — spel/poule-ID
+
+```bash
+# Default game ID 301 — geen URL nodig
+python -m losing_is_more_important fetch-scorito
+
+python -m losing_is_more_important predict-from-scorito \
+  --competition-url 301 \
+  --rankings data/fifa_rankings.csv \
+  --output output/
 ```
+
+Groepen komen uit **eventrankings** (`GroupId` 1 = A, … 12 = L) — niet meer geraden via union-find.
+
+Platform-config (`data/scorito_Config.json`):
+
+```bash
+python -m losing_is_more_important refresh-scorito-config
+python -m losing_is_more_important show-scorito-config
+```
+
+Geen login vereist voor bovenstaande footballGeneric-endpoints. `ftm-query` spelers-endpoint werkt ook zonder sessie.
 
 **Endpoints vinden:**
 

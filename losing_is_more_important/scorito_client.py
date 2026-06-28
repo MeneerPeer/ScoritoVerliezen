@@ -22,6 +22,7 @@ from losing_is_more_important.scorito_api_config import (
 from losing_is_more_important.scorito_football_api import (
     build_team_lookup,
     infer_group_assignments,
+    lineup_players_to_dataframe_rows,
     matches_to_records,
     parse_group_assignments_from_rankings,
     parse_scorito_envelope,
@@ -280,6 +281,81 @@ class ScoritoClient:
                 "Wedstrijden gevonden maar teamnamen konden niet worden gekoppeld.",
             )
         return records
+
+    def fetch_market_phase_matches(
+        self,
+        market_phase_id: int,
+        competition_id: str | None = None,
+        *,
+        stage_label: str | None = None,
+    ) -> list[MatchRecord]:
+        """Fetch matches for a specific market phase (e.g. Round of 32)."""
+        comp_id = competition_id or self._cache_key(str(self.config.scorito.ftm_game_id or ""))
+        team_lookup = self._team_lookup or self.fetch_teams(comp_id)
+
+        placeholders = {
+            **self._load_api_config(),
+            **self._load_api_bases(),
+            "competition_id": comp_id,
+            "football_event_id": self.config.scorito.football_event_id or comp_id,
+            "football_market_phase_id": market_phase_id,
+            "ftm_game_id": self.config.scorito.ftm_game_id or comp_id,
+        }
+        url = self.config.scorito.matches_endpoint.format(**placeholders)
+        matches_raw = parse_scorito_envelope(self._get_json(url))
+        if not matches_raw:
+            raise ScoritoIncompleteDataError(f"Geen wedstrijden in {url}")
+
+        label = stage_label or f"marketphase-{market_phase_id}"
+        records = matches_to_records(matches_raw, team_lookup, {})
+        for record in records:
+            record.stage = label
+            record.group = None
+        return records
+
+    def fetch_latest_player_lineup(self) -> list[dict[str, Any]]:
+        """Fetch latest player lineup from footballGeneric API."""
+        comp_id = str(self.config.scorito.ftm_game_id or "")
+        url = self._resolve_endpoint(
+            self.config.scorito.latest_player_lineup_endpoint,
+            comp_id,
+        )
+        return parse_scorito_envelope(self._get_json(url))
+
+    def fetch_raw_players(self, competition_url: str) -> list[dict[str, Any]]:
+        """Fetch raw player objects from Scorito player API."""
+        competition_id = self._cache_key(competition_url)
+        url = self._resolve_endpoint(
+            self.config.scorito.players_endpoint,
+            competition_id,
+        )
+        try:
+            data = self._get_json(url)
+        except ScoritoError:
+            return []
+        return parse_scorito_envelope(data)
+
+    def fetch_lineup_players(
+        self,
+        competition_url: str,
+        qualified_team_ids: set[int],
+    ) -> list[dict[str, Any]]:
+        """Fetch players from latest lineup, filtered to qualified teams."""
+        competition_id = self._cache_key(competition_url)
+        team_lookup = self._team_lookup or self.fetch_teams(competition_id)
+        lineup = self.fetch_latest_player_lineup()
+        raw_players = self.fetch_raw_players(competition_url)
+        players_by_id = {
+            int(player["PlayerId"]): player
+            for player in raw_players
+            if player.get("PlayerId") is not None
+        }
+        return lineup_players_to_dataframe_rows(
+            lineup,
+            players_by_id,
+            team_lookup,
+            qualified_team_ids,
+        )
 
     def fetch_all_event_matches(self, competition_url: str) -> list[MatchRecord]:
         """

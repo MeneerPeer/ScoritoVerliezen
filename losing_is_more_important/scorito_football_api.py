@@ -197,3 +197,88 @@ def players_to_dataframe_rows(
             },
         )
     return rows
+
+
+def lineup_players_to_dataframe_rows(
+    lineup: list[dict[str, Any]],
+    players_by_id: dict[int, dict[str, Any]],
+    team_lookup: dict[int, str],
+    qualified_team_ids: set[int],
+) -> list[dict[str, Any]]:
+    """
+    Build player rows from latestplayerlineup + player API.
+
+    Only includes players from qualified teams with LineUpStatus >= 1.
+    Deduplicates by PlayerId, keeping the most recent lineup entry.
+    """
+    latest_by_player: dict[int, dict[str, Any]] = {}
+    for entry in lineup:
+        team_id = entry.get("TeamId")
+        player_id = entry.get("PlayerId")
+        if not team_id or not player_id:
+            continue
+        if int(team_id) not in qualified_team_ids:
+            continue
+        if int(entry.get("LineUpStatus") or 0) < 1:
+            continue
+
+        player_id = int(player_id)
+        existing = latest_by_player.get(player_id)
+        if existing is None or str(entry.get("MatchDate") or "") >= str(
+            existing.get("MatchDate") or "",
+        ):
+            latest_by_player[player_id] = entry
+
+    players: list[dict[str, Any]] = []
+    for player_id, entry in latest_by_player.items():
+        player = players_by_id.get(player_id)
+        if not player:
+            continue
+        if not player.get("IsActive", True):
+            continue
+        team_id = int(entry["TeamId"])
+        country = team_lookup.get(team_id, "")
+        if not country:
+            continue
+        lineup_status = int(entry.get("LineUpStatus") or 0)
+        if lineup_status >= 2:
+            expected_minutes = 630.0
+        elif lineup_status == 1:
+            expected_minutes = 360.0
+        else:
+            continue
+        caps = max(int(player.get("CareerCaps") or 0), 1)
+        goals = float(player.get("CareerGoals") or 0)
+        expected_goals = round((goals / caps) * 7, 3)
+
+        players.append(
+            {
+                "player": player_display_name(player),
+                "country": country,
+                "position": map_position(int(player.get("Position") or 4)),
+                "club": str(player.get("ClubName") or ""),
+                "expected_minutes": expected_minutes,
+                "expected_goals": expected_goals,
+                "is_penalty_taker": False,
+            },
+        )
+    return players
+
+
+def qualified_team_ids_from_matches(matches: list[dict[str, Any]]) -> set[int]:
+    """Extract unique team IDs from footballGeneric match objects."""
+    team_ids: set[int] = set()
+    for match in matches:
+        for key in ("HomeTeamId", "AwayTeamId"):
+            team_id = match.get(key)
+            if team_id:
+                team_ids.add(int(team_id))
+    return team_ids
+
+
+def qualified_countries_from_team_ids(
+    team_ids: set[int],
+    team_lookup: dict[int, str],
+) -> set[str]:
+    """Map qualified team IDs to country names."""
+    return {team_lookup[team_id] for team_id in team_ids if team_id in team_lookup}

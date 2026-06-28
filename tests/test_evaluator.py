@@ -107,7 +107,12 @@ def test_evaluate_predictions_computes_metrics() -> None:
     assert summary.decided == 2
     assert summary.actual_draws == 1
     assert summary.mae_total == round((0 + 1 + 0) / 3, 2)
+    assert summary.predicted_model_goals == 4
+    assert summary.predicted_twisted_goals == 4
+    assert summary.actual_goals == 5
 
-    report = format_evaluation_report(summary)
+    report = format_evaluation_report(summary, title="Test")
     assert "Gespeeld: 3 wedstrijden" in report
+    assert "Model voorspeld:     4" in report
+    assert "Werkelijk gescoord:  5" in report
     assert "Mexico - South Africa" in report

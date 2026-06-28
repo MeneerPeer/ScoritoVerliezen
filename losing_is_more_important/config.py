@@ -35,6 +35,7 @@ class ScoritoConfig(BaseModel):
     # WK 2026 Scorito IDs
     football_event_id: int | None = 750
     football_market_phase_id: int | None = 458
+    football_round_of_32_market_phase_id: int | None = 459
     ftm_game_id: int | None = 301
     base_url: str = "https://www.scorito.com"
     teams_endpoint: str = (
@@ -42,6 +43,9 @@ class ScoritoConfig(BaseModel):
     )
     matches_endpoint: str = (
         "{footballApi}/footballGeneric/v2.0/matches/marketphase/{football_market_phase_id}"
+    )
+    latest_player_lineup_endpoint: str = (
+        "{footballApi}/footballGeneric/v2.0/latestplayerlineup"
     )
     # Volledig speelschema incl. knock-out (104 wedstrijden); poule-only = marketphase/458
     all_matches_endpoint: str = (
@@ -105,6 +109,18 @@ class TournamentConfig(BaseModel):
     )
 
 
+class RoundOf32Config(BaseModel):
+    """Round of 32 prediction settings."""
+
+    top_scorers_count: int = 4
+    stage_label: str = "Achtste finale"
+    allowed_positions: list[str] = Field(
+        default_factory=lambda: ["DF", "DM", "CB", "LB", "RB"],
+    )
+    max_per_country: int = 1
+    min_expected_minutes: float = 180.0
+
+
 class TopScorersConfig(BaseModel):
     """Anti-topscorer selection weights."""
 
@@ -126,6 +142,9 @@ class OutputConfig(BaseModel):
     scorito_predictions_file: str = "predictions_scorito.csv"
     champion_file: str = "champion_prediction.csv"
     top_scorers_file: str = "top_scorer_predictions.csv"
+    round_of_32_predictions_file: str = "round_of_32_predictions.csv"
+    round_of_32_scorito_predictions_file: str = "round_of_32_predictions_scorito.csv"
+    round_of_32_top_scorers_file: str = "round_of_32_top_scorer_predictions.csv"
     # Excel (NL/EU): puntkomma + UTF-8 BOM + komma als decimaal
     csv_separator: str = ";"
     csv_encoding: str = "utf-8-sig"
@@ -141,6 +160,7 @@ class AppConfig(BaseModel):
         default_factory=TeamNormalizationConfig,
     )
     tournament: TournamentConfig = Field(default_factory=TournamentConfig)
+    round_of_32: RoundOf32Config = Field(default_factory=RoundOf32Config)
     top_scorers: TopScorersConfig = Field(default_factory=TopScorersConfig)
     output: OutputConfig = Field(default_factory=OutputConfig)
 

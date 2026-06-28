@@ -18,11 +18,20 @@ Voorbeeld:
 
 ## Installatie
 
+Dependencies worden lokaal geïnstalleerd in `.venv/` (niet in git — ~170 MB). De projectcode zelf is ~3 MB.
+
 ```bash
+# Aanbevolen: uv (sneller, kleinere venv)
+uv sync              # runtime
+uv sync --extra dev  # + pytest/ruff voor ontwikkeling
+
+# Of klassiek
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
 ```
+
+`.venv/` en `output/` staan in `.gitignore`. Verwijder `.venv` om schijfruimte vrij te maken; herstel met `uv sync`.
 
 ## Snel starten
 
@@ -118,6 +127,24 @@ python -m losing_is_more_important predict-from-scorito \
 ```
 
 Cache: `data/cache/scorito_matches.json` (TTL configureerbaar in `config.yaml`).
+
+## Voortgang monitoren
+
+Vergelijk voorspellingen met actuele Scorito-uitslagen (inclusief totaal aantal voorspelde vs gescoorde doelpunten):
+
+```bash
+# Poulefase
+python -m losing_is_more_important evaluate \
+  --predictions output/predictions.csv \
+  --force-refresh
+
+# Achtste finales
+python -m losing_is_more_important evaluate-round-of-32 \
+  --predictions output/round_of_32_predictions.csv \
+  --force-refresh
+```
+
+Rapport bevat o.a. exacte uitslagen, winnaar-percentages, MAE en doelpuntentotalen (model / twisted / werkelijk).
 
 ## FIFA-ranking
 

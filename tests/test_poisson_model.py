@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 
 from losing_is_more_important.poisson_model import (
     build_score_matrix,
     is_draw,
+    matrix_to_outcomes,
     pick_best_non_draw,
     predict_score,
-    matrix_to_outcomes,
 )
 
 
@@ -20,17 +19,19 @@ class TestPoissonModel:
     def test_score_matrix_shape(self) -> None:
         """Matrix has correct dimensions."""
         matrix = build_score_matrix(1.3, 1.1, max_goals=6)
-        assert matrix.shape == (7, 7)
+        assert len(matrix) == 7
+        assert all(len(row) == 7 for row in matrix)
 
     def test_score_matrix_sums_to_one(self) -> None:
         """Normalized matrix sums to ~1."""
         matrix = build_score_matrix(1.3, 1.1)
-        assert abs(matrix.sum() - 1.0) < 0.01
+        total = sum(cell for row in matrix for cell in row)
+        assert abs(total - 1.0) < 0.01
 
     def test_score_matrix_values_non_negative(self) -> None:
         """All probabilities are non-negative."""
         matrix = build_score_matrix(2.0, 0.5)
-        assert np.all(matrix >= 0)
+        assert all(cell >= 0 for row in matrix for cell in row)
 
     def test_pick_best_non_draw_skips_draws(self) -> None:
         """Best non-draw is selected even if draw is most likely."""
@@ -55,7 +56,6 @@ class TestPoissonModel:
     def test_stronger_team_favored(self) -> None:
         """Stronger team (higher lambda) tends to score more."""
         pred = predict_score(2.5, 0.8)
-        # Most likely non-draw should favor home
         assert pred.home_goals >= pred.away_goals
 
     def test_outcomes_sorted_by_probability(self) -> None:
